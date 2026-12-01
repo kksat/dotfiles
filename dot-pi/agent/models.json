@@ -11,7 +11,9 @@
           "id": "rits/zai-org/glm-5-3",
           "name": "GLM-5.3 (EnMaaS)",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 16384
         },
@@ -19,7 +21,9 @@
           "id": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
           "name": "DeepSeek V4.1 Flash (EnMaaS)",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 16384
         },
@@ -27,7 +31,20 @@
           "id": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
           "name": "Muse Spark Open (EnMaaS)",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 16384
+        },
+        {
+          "id": "rits/thinkingmachines/Inkling-2-Small",
+          "name": "Inkling 2 Small (EnMaaS)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 16384
         },
@@ -115,6 +132,26 @@
           ],
           "contextWindow": 1048576,
           "maxTokens": 16384
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "gemini-4-neon (EnMaaS)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 65536
         },
         {
           "id": "gpt-6-luna",
