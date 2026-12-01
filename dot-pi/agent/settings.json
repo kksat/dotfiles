@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.6.1",
   "defaultProvider": "enmaas",
   "defaultModel": "rits/zai-org/glm-5-3",
   "enabledModels": [
@@ -35,7 +35,10 @@
     "../../dev/pi-agent-extensions/packages/terminal",
     "../../dev/pi-agent-extensions/packages/worktree-rex",
     "git:github.com/kksat/pi-mobile@fix/homescreen-pairing",
-    "../../../../opt/homebrew/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays"
+    "../../../../opt/homebrew/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
+    "npm:pi-lsp",
+    "../../dev/pi-agent-extensions/packages/tokens-per-minute",
+    "../../dev/pi-agent-extensions/packages/conversation-editor"
   ],
   "theme": "dark",
   "defaultTools": [
