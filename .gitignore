@@ -28,3 +28,4 @@ dot-terminfo/*
 /dot-gnupg
 dot-codex/config.toml
 /dot-config/gcloud
+/dot-config/.wrangler/logs
