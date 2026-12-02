@@ -1,6 +1,7 @@
 {
   "trustedformulae": [
     "kksat/tap/zals",
-    "kksat/tap/zel"
+    "kksat/tap/zel",
+    "lightpanda-io/browser/lightpanda"
   ]
 }
