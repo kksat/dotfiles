@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "servers": [
+    {
+      "id": "zals",
+      "enabled": true,
+      "include": ["**/*.yml", "**/*.yaml"],
+      "rootMarkers": [
+        "ansible.cfg",
+        "ansible-navigator.yml",
+        "requirements.yml",
+        "galaxy.yml",
+        "roles",
+        "playbooks"
+      ],
+      "bin": "zals",
+      "args": ["--stdio"],
+      "cwd": "{root}",
+      "languageIdByExtension": {
+        ".yml": "ansible",
+        ".yaml": "ansible"
+      },
+      "startupTimeoutMs": 45000,
+      "diagnosticsWaitMs": 2000,
+      "initializationOptions": {},
+      "settings": {}
+    },
+    {
+      "id": "zel",
+      "enabled": true,
+      "include": ["**/*.zig"],
+      "rootMarkers": ["build.zig.zon", "build.zig"],
+      "bin": "zel",
+      "args": [],
+      "cwd": "{root}",
+      "languageIdByExtension": {
+        ".zig": "zig"
+      },
+      "startupTimeoutMs": 45000,
+      "diagnosticsWaitMs": 2000,
+      "initializationOptions": {},
+      "settings": {}
+    }
+  ]
+}
