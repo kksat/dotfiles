@@ -29,3 +29,4 @@ dot-terminfo/*
 dot-codex/config.toml
 /dot-config/gcloud
 /dot-config/.wrangler/logs
+/dot-config/.wrangler/metrics.json
