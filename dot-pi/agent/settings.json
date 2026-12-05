@@ -38,7 +38,8 @@
     "../../../../opt/homebrew/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
     "npm:pi-lsp",
     "../../dev/pi-agent-extensions/packages/tokens-per-minute",
-    "../../dev/pi-agent-extensions/packages/conversation-editor"
+    "../../dev/pi-agent-extensions/packages/conversation-editor",
+    "../../dev/pi-agent-extensions/packages/enmaas-thought-signatures"
   ],
   "theme": "dark",
   "defaultTools": [
