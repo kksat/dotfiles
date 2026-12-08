@@ -83,6 +83,15 @@ git:
   overrideGpg: true # prevents lazygit from spawning a separate process when using GPG
   disableForcePushing: false
   parseEmoji: false
+  # | cycles the diff renderer used in the main view (window 0): standard git
+  # diff <-> sem entity diff. Absolute sem path because GNU parallel ships a
+  # shadowing `sem` symlink in /opt/homebrew/bin.
+  diffRenderers:
+    - type: rawGit
+      name: git
+    - command: /opt/homebrew/opt/sem-cli/bin/sem diff --patch --color always
+      colorArg: never
+      name: sem
 os:
   copyToClipboardCmd: "" # See 'Custom Command for Copying to Clipboard' section
   editPreset: "" # see 'Configuring File Editing' section
@@ -273,32 +282,18 @@ customCommands:
     loadingText: "Add AI assistant and commit"
 
   # --- sem: semantic version control (https://github.com/ataraxy-labs/sem) ---
-  # Absolute path because GNU parallel also ships a `sem` binary that shadows
-  # Homebrew's sem-cli symlink in /opt/homebrew/bin.
-  # | switches between git standard and sem for viewing, committing and pushing.
-  # View commands pipe through less because promptToReturnFromSubprocess is
-  # false, so unpaged output would flash by before lazygit redraws.
-  - key: "|"
+  # Viewing diffs with sem is done via git.diffRenderers (cycled with |).
+  # X holds the remaining sem actions. View commands pipe through less because
+  # promptToReturnFromSubprocess is false, so unpaged output would flash by.
+  - key: "X"
     context: "files"
-    description: "git standard <-> sem (diff, commit, push)"
+    description: "sem actions (impact, check+commit, push)"
     output: terminal
     prompts:
       - type: "menu"
-        title: "git standard or sem?"
+        title: "sem actions"
         key: "SemAction"
         options:
-          - key: "g"
-            name: "git diff"
-            description: "standard git diff of working tree"
-            value: "git diff --color=always | less -R"
-          - key: "s"
-            name: "sem diff"
-            description: "entity-level diff of working tree"
-            value: "/opt/homebrew/opt/sem-cli/bin/sem diff --color always | less -R"
-          - key: "t"
-            name: "sem diff --staged"
-            description: "entity-level diff of staged changes"
-            value: "/opt/homebrew/opt/sem-cli/bin/sem diff --staged --color always | less -R"
           - key: "i"
             name: "sem impact"
             description: "what the working-tree change touches + tests to run"
@@ -312,25 +307,8 @@ customCommands:
             description: "git push"
             value: "git push"
     command: "{{.Form.SemAction}}"
-  - key: "|"
+  - key: "X"
     context: "commits, subCommits"
-    description: "git standard <-> sem (view selected commit)"
+    description: "sem certify selected commit"
     output: terminal
-    prompts:
-      - type: "menu"
-        title: "View commit with git standard or sem?"
-        key: "SemAction"
-        options:
-          - key: "g"
-            name: "git show"
-            description: "standard commit view"
-            value: "git show --color=always {{.SelectedCommit.Hash}} | less -R"
-          - key: "s"
-            name: "sem diff"
-            description: "entity-level diff of this commit"
-            value: "/opt/homebrew/opt/sem-cli/bin/sem diff --color always {{.SelectedCommit.Hash}} | less -R"
-          - key: "c"
-            name: "sem certify"
-            description: "review certificate for this commit"
-            value: "/opt/homebrew/opt/sem-cli/bin/sem certify {{.SelectedCommit.Hash}}~1..{{.SelectedCommit.Hash}} | less -R"
-    command: "{{.Form.SemAction}}"
+    command: "/opt/homebrew/opt/sem-cli/bin/sem certify {{.SelectedCommit.Hash}}~1..{{.SelectedCommit.Hash}} | less -R"
