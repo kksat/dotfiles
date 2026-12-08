@@ -28,3 +28,9 @@ alias docker=podman
 alias k=kubectl
 alias cc=claude --allow-dangerously-skip-permissions
 alias pstack='pi --no-skills --skill "$HOME/skills"'
+
+# sem-cli (semantic version control) — GNU parallel also ships a `sem` binary
+# that shadows Homebrew's symlink in /opt/homebrew/bin, so point at the real one.
+if [ -x /opt/homebrew/opt/sem-cli/bin/sem ]; then
+  alias sem=/opt/homebrew/opt/sem-cli/bin/sem
+fi

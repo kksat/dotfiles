@@ -272,3 +272,64 @@ customCommands:
     command: 'git commit --message "{{.Form.AIAssistant}}"'
     description: "Add AI assistant and commit"
     loadingText: "Add AI assistant and commit"
+
+  # --- sem: semantic version control (https://github.com/ataraxy-labs/sem) ---
+  # Absolute path because GNU parallel also ships a `sem` binary that shadows
+  # Homebrew's sem-cli symlink in /opt/homebrew/bin.
+  # | switches between git standard and sem for viewing, committing and pushing.
+  - key: "|"
+    context: "files"
+    description: "git standard <-> sem (diff, commit, push)"
+    output: terminal
+    prompts:
+      - type: "menu"
+        title: "git standard or sem?"
+        key: "SemAction"
+        options:
+          - key: "g"
+            name: "git diff"
+            description: "standard git diff of working tree"
+            value: "git diff"
+          - key: "s"
+            name: "sem diff"
+            description: "entity-level diff of working tree"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem diff"
+          - key: "t"
+            name: "sem diff --staged"
+            description: "entity-level diff of staged changes"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem diff --staged"
+          - key: "i"
+            name: "sem impact"
+            description: "what the working-tree change touches + tests to run"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem impact --diff HEAD --tests"
+          - key: "c"
+            name: "commit"
+            description: "sem check first, then git commit (skips commit on failure)"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem check; if [ $? -eq 1 ]; then echo 'sem check FAILED - not committing (use built-in c to commit anyway)'; else git commit --signoff; fi"
+          - key: "p"
+            name: "push"
+            description: "git push"
+            value: "git push"
+    command: "{{.Form.SemAction}}"
+  - key: "|"
+    context: "commits, subCommits"
+    description: "git standard <-> sem (view selected commit)"
+    output: terminal
+    prompts:
+      - type: "menu"
+        title: "View commit with git standard or sem?"
+        key: "SemAction"
+        options:
+          - key: "g"
+            name: "git show"
+            description: "standard commit view"
+            value: "git show {{.SelectedCommit.Hash}}"
+          - key: "s"
+            name: "sem diff"
+            description: "entity-level diff of this commit"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem diff {{.SelectedCommit.Hash}}"
+          - key: "c"
+            name: "sem certify"
+            description: "review certificate for this commit"
+            value: "/opt/homebrew/opt/sem-cli/bin/sem certify {{.SelectedCommit.Hash}}~1..{{.SelectedCommit.Hash}}"
+    command: "{{.Form.SemAction}}"
