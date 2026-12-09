@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""sem-lg-render: a lazygit diff renderer (stdinFilter) around sem.
+
+Reads a unified diff on stdin, renders sem's entity-level view of it, and
+tags rows with OSC 1717 records so lazygit can map them back to diff
+lines: select an entity (or its lines) and stage it with <space>, discard
+with d, edit with e, copy, or click. Rows sem says nothing about —
+borders, summary, unchanged content — carry no records and are inert.
+
+The OSC 1717 protocol (lazygit >= 0.66): emit \\x1b]1717;1\\x1b\\\\ once as a
+handshake, then before each rendered line, records of the form
+  1;type;new-line;old-line;file
+where type is a (added), d (deleted), c (context), f (file header) or
+h (hunk header); new-line is empty except for additions and file
+headers keep both empty. Several records back to back attach to the one
+line that follows them, which is how an entity's header row comes to
+stand for every diff line the entity covers.
+
+Because lazygit locates selected lines by identity in the diff it
+re-fetches itself (not in the rendered text), the rendering may show
+whatever it likes as long as the records carry true coordinates.
+
+sem is invoked by absolute path because GNU parallel ships a shadowing
+`sem` symlink in /opt/homebrew/bin.
+"""
+
+import json
+import re
+import subprocess
+import sys
+from collections import defaultdict, deque
+
+SEM = "/opt/homebrew/opt/sem-cli/bin/sem"
+
+HANDSHAKE = "\x1b]1717;1\x1b\\"
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+FILE_HEADER_RE = re.compile(r"^┌─+ (.*?) ?─*$")
+ENTITY_RE = re.compile(r"^│\s+(\S+)\s+(\S+)\s+(.*?)\s*\[([a-z]+)\]$")
+CONTENT_RE = re.compile(r"^│\s+([-+]) ?(.*)$")
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+
+def osc_record(line_type, new_line, old_line, path):
+    return "\x1b]1717;1;%s;%s;%s;%s\x1b\\" % (line_type, new_line, old_line, path)
+
+
+def strip_ansi(text):
+    return ANSI_RE.sub("", text)
+
+
+def unquote_path(field):
+    if field.startswith('"') and field.endswith('"'):
+        return field[1:-1]
+    return field
+
+
+def diff_path(field):
+    # git prefixes paths with a/ or b/ (or a mnemonic letter); drop it.
+    path = unquote_path(field)
+    if "/" in path:
+        return path.split("/", 1)[1]
+    return path
+
+
+def parse_diff(text):
+    """Recover the (path, line) identity of every deletion and addition."""
+    deletions, additions = set(), set()
+    old_path = new_path = None
+    old_line = new_line = 0
+    for line in text.splitlines():
+        if line.startswith("--- "):
+            old_path = diff_path(line[4:])
+        elif line.startswith("+++ "):
+            new_path = diff_path(line[4:])
+        elif line.startswith("@@"):
+            match = HUNK_RE.match(line)
+            if match:
+                old_line, new_line = int(match.group(1)), int(match.group(2))
+        elif line.startswith("-") and old_path is not None:
+            deletions.add((old_path, old_line))
+            old_line += 1
+        elif line.startswith("+") and new_path is not None:
+            additions.add((new_path, new_line))
+            new_line += 1
+        elif line.startswith(" ") or line == "":
+            old_line += 1
+            new_line += 1
+    return deletions, additions
+
+
+def run_sem(args, diff_text):
+    return subprocess.run(
+        [SEM] + args,
+        input=diff_text,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+def entity_records(entity, deletions, additions):
+    """Records for every diff line the entity covers: on its header row,
+    so that selecting the row acts on the whole entity."""
+    records = []
+    old_path = entity.get("oldFilePath") or entity["filePath"]
+    new_path = entity["filePath"]
+    if entity.get("oldStartLine") and entity.get("oldEndLine"):
+        for line_no in range(entity["oldStartLine"], entity["oldEndLine"] + 1):
+            if (old_path, line_no) in deletions:
+                records.append(osc_record("d", "", line_no, old_path))
+    if entity.get("startLine") and entity.get("endLine"):
+        for line_no in range(entity["startLine"], entity["endLine"] + 1):
+            if (new_path, line_no) in additions:
+                records.append(osc_record("a", line_no, "", new_path))
+    return records
+
+
+def main():
+    # The handshake goes out even for empty input: lazygit probes the renderer
+    # by running it with nothing on stdin and looking for it (see
+    # ProbeDiffRendererEmitsMetadata), to decide whether the focused main view
+    # can keep the rendering or must fall back to git's own diff.
+    diff_text = sys.stdin.read()
+    if not diff_text.strip():
+        sys.stdout.write(HANDSHAKE)
+        return
+
+    try:
+        entities = json.loads(
+            run_sem(["diff", "--patch", "--json"], diff_text).stdout
+        ).get("changes", [])
+    except (subprocess.SubprocessError, ValueError, OSError):
+        entities = []
+
+    try:
+        rendered = run_sem(["diff", "--patch", "--color", "always"], diff_text)
+    except (subprocess.SubprocessError, OSError):
+        # sem failed: fall back to git's own rendering, untouched
+        sys.stdout.write(diff_text)
+        return
+    if rendered.returncode != 0:
+        sys.stdout.write(diff_text)
+        return
+
+    deletions, additions = parse_diff(diff_text)
+
+    # Index entities by (file, type, name); consume in order so that
+    # repeated names (overloads, same-named methods) match one by one.
+    queues = defaultdict(deque)
+    for entity in entities:
+        for name in filter(None, (entity.get("entityName"), entity.get("oldEntityName"))):
+            queues[(entity["filePath"], entity["entityType"], name)].append(entity)
+
+    out = [HANDSHAKE]
+    current_file = None
+    current_entity = None
+    minus_count = plus_count = 0
+
+    for raw_line in rendered.stdout.split("\n"):
+        plain = strip_ansi(raw_line)
+        records = []
+
+        header = FILE_HEADER_RE.match(plain)
+        if header:
+            current_file = header.group(1)
+            current_entity = None
+
+        entity_match = ENTITY_RE.match(plain)
+        if entity_match and current_file is not None:
+            _, entity_type, name, _ = entity_match.groups()
+            queue = queues.get((current_file, entity_type, name))
+            current_entity = queue.popleft() if queue else None
+            minus_count = plus_count = 0
+            if current_entity is not None:
+                records = entity_records(current_entity, deletions, additions)
+
+        content = CONTENT_RE.match(plain)
+        if content and current_entity is not None:
+            marker = content.group(1)
+            if marker == "-" and current_entity.get("oldStartLine"):
+                old_path = current_entity.get("oldFilePath") or current_entity["filePath"]
+                line_no = current_entity["oldStartLine"] + minus_count
+                minus_count += 1
+                if (old_path, line_no) in deletions:
+                    records.append(osc_record("d", "", line_no, old_path))
+            elif marker == "+" and current_entity.get("startLine"):
+                new_path = current_entity["filePath"]
+                line_no = current_entity["startLine"] + plus_count
+                plus_count += 1
+                if (new_path, line_no) in additions:
+                    records.append(osc_record("a", line_no, "", new_path))
+
+        out.append("".join(records) + raw_line)
+
+    sys.stdout.write("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

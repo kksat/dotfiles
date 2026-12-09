@@ -89,7 +89,7 @@ git:
   diffRenderers:
     - type: rawGit
       name: git
-    - command: /opt/homebrew/opt/sem-cli/bin/sem diff --patch --color always
+    - command: sem-lg-render
       colorArg: never
       name: sem
 os:
