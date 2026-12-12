@@ -31,3 +31,4 @@ dot-codex/config.toml
 /dot-config/.wrangler/logs
 /dot-config/.wrangler/metrics.json
 /dot-config/.wrangler/registry
+/dot-config/Code
