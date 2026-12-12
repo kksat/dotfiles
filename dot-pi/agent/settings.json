@@ -3,15 +3,6 @@
   "defaultProvider": "enmaas",
   "defaultModel": "rits/zai-org/glm-5-3",
   "enabledModels": [
-    "google/gemini-flash-latest",
-    "google/gemini-flash-lite-latest",
-    "openai-codex/gpt-5.6-terra",
-    "openai-codex/gpt-6-sol",
-    "openai-codex/gpt-6-luna",
-    "openai-codex/gpt-6-astra",
-    "openai-work/gpt-6.1-sol",
-    "openai-codex/gpt-6.1-sol",
-    "openai-work/gpt-6-astra",
     "google-vertex/gemini-4-argon",
     "enmaas/rits/zai-org/glm-5-3",
     "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -21,7 +12,8 @@
     "enmaas/gpt-6.1-terra",
     "enmaas/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
     "google-vertex/gemini-4-neon",
-    "enmaas/gemini-4-neon"
+    "enmaas/gemini-4-neon",
+    "enmaas/rits/thinkingmachines/Inkling-2-Small"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
