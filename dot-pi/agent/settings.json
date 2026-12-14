@@ -5,15 +5,11 @@
   "enabledModels": [
     "google-vertex/gemini-4-argon",
     "enmaas/rits/zai-org/glm-5-3",
-    "enmaas/gpt-6.1-sol",
-    "enmaas/gpt-6-astra",
-    "enmaas/gemini-3.8-flash",
     "enmaas/gpt-6.1-terra",
     "enmaas/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
     "google-vertex/gemini-4-neon",
     "enmaas/gemini-4-neon",
     "enmaas/rits/thinkingmachines/Inkling-2-Small",
-    "openai-codex/gpt-6.1-sol",
     "openai-codex/gpt-6.3-astra",
     "openai-work/gpt-6.3-astra"
   ],
