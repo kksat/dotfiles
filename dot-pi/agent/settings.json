@@ -14,7 +14,8 @@
     "enmaas/gemini-4-neon",
     "enmaas/rits/thinkingmachines/Inkling-2-Small",
     "openai-codex/gpt-6.1-sol",
-    "openai-codex/gpt-6.3-astra"
+    "openai-codex/gpt-6.3-astra",
+    "openai-work/gpt-6.3-astra"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
