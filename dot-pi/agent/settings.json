@@ -11,7 +11,8 @@
     "enmaas/gemini-4-neon",
     "enmaas/rits/thinkingmachines/Inkling-2-Small",
     "openai-codex/gpt-6.3-astra",
-    "openai-work/gpt-6.3-astra"
+    "openai-work/gpt-6.3-astra",
+    "enmaas-anthropic/claude-opus-5-5"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
