@@ -12,7 +12,8 @@
     "enmaas/rits/thinkingmachines/Inkling-2-Small",
     "openai-codex/gpt-6.3-astra",
     "openai-work/gpt-6.3-astra",
-    "enmaas-anthropic/claude-opus-5-5"
+    "enmaas-anthropic/claude-opus-5-5",
+    "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
