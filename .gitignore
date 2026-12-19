@@ -32,3 +32,5 @@ dot-codex/config.toml
 /dot-config/.wrangler/metrics.json
 /dot-config/.wrangler/registry
 /dot-config/Code
+/dot-config/delta/credentials.json
+/dot-config/delta/credentials.json.lock
