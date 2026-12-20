@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.10.0",
   "defaultProvider": "enmaas",
-  "defaultModel": "rits/zai-org/glm-5-3",
+  "defaultModel": "rits/thinkingmachines/Inkling-2-Small",
   "enabledModels": [
     "enmaas/rits/zai-org/glm-5-3",
     "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -9,8 +9,8 @@
     "google-vertex/gemini-4-neon",
     "openai-work/gpt-6.3-astra",
     "enmaas-anthropic/claude-opus-5-5",
-    "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "azure/gpt-6.3-astra"
+    "azure/gpt-6.3-astra",
+    "enmaas/rits/thinkingmachines/Inkling-2-Small"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
@@ -40,5 +40,8 @@
   },
   "extensions": [
     "+builtin:mcp"
-  ]
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@zed-industries/delta-pi\",\"scope\":\"user\"}": "0.1.1"
+  }
 }
