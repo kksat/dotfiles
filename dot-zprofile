@@ -12,3 +12,6 @@ export PATH="$HOME/.local/bin:$PATH"
 if [ -f "$HOME/.secrets" ]; then
   . "$HOME/.secrets"
 fi
+
+# Added by jcode installer
+export PATH="~/.local/bin:$PATH"

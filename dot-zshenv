@@ -5,3 +5,6 @@
 if [ -z "$ARA_API_CLIENT" ] && [ -f "$HOME/.secrets" ]; then
 	. "$HOME/.secrets"
 fi
+
+# Added by jcode installer
+export PATH="~/.local/bin:$PATH"

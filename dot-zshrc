@@ -168,3 +168,6 @@ _dotfiles_entire_completion() {
 if command -v entire >/dev/null 2>&1; then
   compdef _dotfiles_entire_completion entire
 fi
+
+# Added by jcode installer
+export PATH="~/.local/bin:$PATH"

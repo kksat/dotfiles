@@ -65,3 +65,6 @@ export PATH="$PATH:$HOME/.local/bin:$GOPATH/bin:$HOME/.antigravity/antigravity/b
 export CLAUDE_CODE_USE_BEDROCK=1
 
 export PATH="~/.local/bin:$PATH"
+
+# Added by jcode installer
+export PATH="~/.local/bin:$PATH"
