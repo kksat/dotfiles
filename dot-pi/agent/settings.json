@@ -10,7 +10,8 @@
     "openai-work/gpt-6.3-astra",
     "enmaas-anthropic/claude-opus-5-5",
     "azure/gpt-6.3-astra",
-    "enmaas/rits/thinkingmachines/Inkling-2-Small"
+    "enmaas/rits/thinkingmachines/Inkling-2-Small",
+    "enmaas-anthropic/claude-opus-5-6"
   ],
   "defaultThinkingLevel": "high",
   "doubleEscapeAction": "tree",
