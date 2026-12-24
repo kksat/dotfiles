@@ -24,6 +24,7 @@
     "../../dev/pi-agent-extensions/packages/calm",
     "../../dev/pi-agent-extensions/packages/terminal",
     "../../dev/pi-agent-extensions/packages/worktree-rex",
+    "../../dev/pi-agent-extensions/packages/pr-watch",
     "git:github.com/kksat/pi-mobile@fix/homescreen-pairing",
     "../../../../opt/homebrew/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
     "npm:pi-lsp",
