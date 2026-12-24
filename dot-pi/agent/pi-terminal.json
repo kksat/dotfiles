@@ -7,7 +7,7 @@
       "height": "100%"
     },
     {
-      "key": "alt+e",
+      "key": "alt+d",
       "command": "nvim",
       "name": "editor",
       "mode": "passthrough",
